@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import BookingForm from '@/components/BookingForm'
 import AvailabilityCalendar from '@/components/AvailabilityCalendar'
 import type { BookedRange } from '@/lib/dates'
@@ -14,6 +14,11 @@ export default function Page() {
   const [formRanges, setFormRanges] = useState<BookedRange[]>([])
   const [checkIn,  setCheckIn]  = useState<string | null>(null)
   const [checkOut, setCheckOut] = useState<string | null>(null)
+
+  const handleDatesChange = useCallback((ci: string, co: string) => {
+    setCheckIn(ci)
+    setCheckOut(co)
+  }, [])
 
   function handleMonthChange(delta: number) {
     const d = new Date(calYear, calMonth - 1 + delta, 1)
@@ -49,7 +54,7 @@ export default function Page() {
           </h2>
           <BookingForm
             onBookedRangesChange={setFormRanges}
-            onDatesChange={(ci, co) => { setCheckIn(ci); setCheckOut(co) }}
+            onDatesChange={handleDatesChange}
           />
         </section>
 
