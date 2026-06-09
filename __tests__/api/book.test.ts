@@ -63,6 +63,12 @@ describe('POST /api/book', () => {
     expect(res.status).toBe(400)
   })
 
+  it('returns 400 when email is missing', async () => {
+    const { email: _e, ...noEmail } = validBody
+    const res = await POST(makeRequest(noEmail))
+    expect(res.status).toBe(400)
+  })
+
   it('returns 400 when email is invalid', async () => {
     const res = await POST(makeRequest({ ...validBody, email: 'not-an-email' }))
     expect(res.status).toBe(400)

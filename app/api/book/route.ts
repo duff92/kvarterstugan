@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!name?.trim()) {
     return NextResponse.json({ error: 'Namn krävs' }, { status: 400 })
   }
-  if (!isValidEmail(email)) {
+  if (!email || !isValidEmail(email)) {
     return NextResponse.json({ error: 'Ogiltig e-postadress' }, { status: 400 })
   }
   if (!checkIn || !checkOut || checkOut <= checkIn) {
@@ -46,8 +46,19 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  await createBooking({ checkIn, checkOut, name, email, notes })
-  await sendConfirmation({ to: email, name, checkIn, checkOut, notes })
+  try {
+    await createBooking({ checkIn, checkOut, name, email, notes })
+  } catch {
+    return NextResponse.json({ error: 'Bokning misslyckades. Försök igen.' }, { status: 502 })
+  }
+
+  // Send email after booking is confirmed — a Resend failure does not undo the booking
+  try {
+    await sendConfirmation({ to: email, name, checkIn, checkOut, notes })
+  } catch {
+    // Log but don't fail — booking is already in the calendar
+    console.error('Failed to send confirmation email to', email)
+  }
 
   return NextResponse.json({ ok: true })
 }
