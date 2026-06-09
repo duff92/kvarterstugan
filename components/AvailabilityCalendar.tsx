@@ -36,7 +36,8 @@ export default function AvailabilityCalendar({
   useEffect(() => {
     fetch(`/api/availability?year=${year}&month=${month}`)
       .then((r) => r.json())
-      .then((ranges: BookedRange[]) => {
+      .then((data: unknown) => {
+        const ranges = Array.isArray(data) ? (data as BookedRange[]) : []
         setFetchedRanges(ranges)
         onRangesLoaded?.(ranges)
       })

@@ -56,13 +56,14 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           cursor.setMonth(cursor.getMonth() + 1)
         }
 
-        const allRanges = (
-          await Promise.all(
-            months.map((m) =>
-              fetch(`/api/availability?year=${m.year}&month=${m.month}`).then((r) => r.json())
-            )
+        const results = await Promise.all(
+          months.map((m) =>
+            fetch(`/api/availability?year=${m.year}&month=${m.month}`).then((r) => r.json())
           )
-        ).flat() as BookedRange[]
+        )
+        const allRanges = results
+          .filter((d): d is BookedRange[] => Array.isArray(d))
+          .flat()
 
         setBookedRanges(allRanges)
         onBookedRangesChange?.(allRanges)
