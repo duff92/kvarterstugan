@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { POST } from '@/app/api/book/route'
+import { POST, rateLimitMap } from '@/app/api/book/route'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/lib/graph', () => ({
@@ -13,7 +13,10 @@ vi.mock('@/lib/email', () => ({
 import { getBookedRanges, createBooking } from '@/lib/graph'
 import { sendConfirmation } from '@/lib/email'
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  rateLimitMap.clear()
+})
 
 function makeRequest(body: unknown) {
   return new NextRequest('http://localhost/api/book', {

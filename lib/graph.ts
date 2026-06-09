@@ -37,10 +37,12 @@ export async function getBookedRanges(
   const client = getClient()
   const calendarUser = process.env.CALENDAR_USER!
 
-  // First day of month, last day of month (inclusive)
-  const startDateTime = `${year}-${String(month).padStart(2, '0')}-01T00:00:00`
+  // UTC boundaries — Graph interprets bare datetimes in the mailbox timezone;
+  // using Z ensures consistent window on any Vercel server region.
+  const mm = String(month).padStart(2, '0')
   const lastDay = new Date(year, month, 0).getDate()
-  const endDateTime = `${year}-${String(month).padStart(2, '0')}-${lastDay}T23:59:59`
+  const startDateTime = `${year}-${mm}-01T00:00:00Z`
+  const endDateTime   = `${year}-${mm}-${lastDay}T23:59:59Z`
 
   const response = await client
     .api(`/users/${calendarUser}/calendarView`)

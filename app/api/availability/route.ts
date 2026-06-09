@@ -9,6 +9,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Ogiltiga parametrar' }, { status: 400 })
   }
 
-  const ranges = await getBookedRanges(year, month)
-  return NextResponse.json(ranges)
+  try {
+    const ranges = await getBookedRanges(year, month)
+    return NextResponse.json(ranges)
+  } catch {
+    return NextResponse.json({ error: 'Kunde inte hämta tillgänglighet. Försök igen.' }, { status: 502 })
+  }
 }
