@@ -25,7 +25,7 @@ export default function BookingForm({ onBookedRangesChange }: Props) {
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [submitting,    setSubmitting]    = useState(false)
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
     if (!checkIn || !checkOut || checkOut <= checkIn) {
