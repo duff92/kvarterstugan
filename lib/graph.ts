@@ -29,7 +29,7 @@ export function shapeBookedRanges(events: GraphEvent[]): BookedRange[] {
     let end     = e.end.dateTime.slice(0, 10)
     // For same-day events (e.g. meetings), end == start after slicing.
     // Advance end by one day so the half-open interval [start, end) covers the day.
-    if (end <= start) {
+    if (end === start) {
       const d = new Date(start + 'T00:00:00')
       d.setDate(d.getDate() + 1)
       end = d.toISOString().slice(0, 10)
