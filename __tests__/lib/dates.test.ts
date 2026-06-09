@@ -5,6 +5,7 @@ import {
   getDaysInMonth,
   formatMonthYear,
   formatDateSv,
+  getFirstDayOfWeek,
 } from '@/lib/dates'
 
 describe('buildNoonISOString', () => {
@@ -72,5 +73,16 @@ describe('formatDateSv', () => {
     const result = formatDateSv('2026-06-20')
     expect(result).toContain('20')
     expect(result).toContain('jun')
+  })
+})
+
+describe('getFirstDayOfWeek', () => {
+  it('returns 0 (Monday) for June 2026 which starts on a Monday', () => {
+    // 2026-06-01 is a Monday
+    expect(getFirstDayOfWeek(2026, 6)).toBe(0)
+  })
+  it('returns 6 (Sunday) for a month starting on Sunday', () => {
+    // 2026-11-01 is a Sunday
+    expect(getFirstDayOfWeek(2026, 11)).toBe(6)
   })
 })
