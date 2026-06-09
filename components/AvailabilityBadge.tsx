@@ -1,24 +1,30 @@
-interface Props {
+'use client'
+
+type Props = {
   status: 'loading' | 'available' | 'unavailable' | 'idle'
+}
+
+type StatusConfig = { cls: string; text: string }
+
+const STATUS_CONFIG: Record<'loading' | 'available' | 'unavailable', StatusConfig> = {
+  loading: {
+    cls: 'bg-gray-50 border-gray-200 text-gray-500',
+    text: 'Kontrollerar tillgänglighet…',
+  },
+  available: {
+    cls: 'bg-green-50 border-green-300 text-green-800',
+    text: '✓ Tillgängligt',
+  },
+  unavailable: {
+    cls: 'bg-red-50 border-red-300 text-red-800',
+    text: '✗ Upptaget — välj andra datum',
+  },
 }
 
 export default function AvailabilityBadge({ status }: Props) {
   if (status === 'idle') return null
 
-  const config = {
-    loading: {
-      cls: 'bg-gray-50 border-gray-200 text-gray-500',
-      text: 'Kontrollerar tillgänglighet…',
-    },
-    available: {
-      cls: 'bg-green-50 border-green-300 text-green-800',
-      text: '✓ Tillgängligt',
-    },
-    unavailable: {
-      cls: 'bg-red-50 border-red-300 text-red-800',
-      text: '✗ Upptaget — välj andra datum',
-    },
-  }[status]
+  const config = STATUS_CONFIG[status]
 
   return (
     <div

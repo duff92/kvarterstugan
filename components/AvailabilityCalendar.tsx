@@ -7,7 +7,7 @@ import {
   getFirstDayOfWeek,
 } from '@/lib/dates'
 
-interface Props {
+type Props = {
   year:             number
   month:            number
   bookedRanges:     BookedRange[]
