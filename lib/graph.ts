@@ -24,10 +24,18 @@ function getClient(): Client {
 }
 
 export function shapeBookedRanges(events: GraphEvent[]): BookedRange[] {
-  return events.map((e) => ({
-    start: e.start.dateTime.slice(0, 10),
-    end:   e.end.dateTime.slice(0, 10),
-  }))
+  return events.map((e) => {
+    const start = e.start.dateTime.slice(0, 10)
+    let end     = e.end.dateTime.slice(0, 10)
+    // For same-day events (e.g. meetings), end == start after slicing.
+    // Advance end by one day so the half-open interval [start, end) covers the day.
+    if (end <= start) {
+      const d = new Date(start + 'T00:00:00')
+      d.setDate(d.getDate() + 1)
+      end = d.toISOString().slice(0, 10)
+    }
+    return { start, end }
+  })
 }
 
 export async function getBookedRanges(

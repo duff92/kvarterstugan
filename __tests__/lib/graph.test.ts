@@ -24,4 +24,12 @@ describe('shapeBookedRanges', () => {
   it('handles empty event list', () => {
     expect(shapeBookedRanges([])).toEqual([])
   })
+
+  it('advances end by one day for same-day events (meetings)', () => {
+    const result = shapeBookedRanges([{
+      start: { dateTime: '2026-06-14T16:00:00', timeZone: 'UTC' },
+      end:   { dateTime: '2026-06-14T18:00:00', timeZone: 'UTC' },
+    }])
+    expect(result).toEqual([{ start: '2026-06-14', end: '2026-06-15' }])
+  })
 })
