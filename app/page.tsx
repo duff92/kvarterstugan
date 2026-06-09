@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import BookingForm from '@/components/BookingForm'
 import AvailabilityCalendar from '@/components/AvailabilityCalendar'
 import type { BookedRange } from '@/lib/dates'
