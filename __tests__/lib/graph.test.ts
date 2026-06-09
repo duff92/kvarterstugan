@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { shapeBookedRanges } from '@/lib/graph'
 
 // shapeBookedRanges is a pure function — no network needed
@@ -18,6 +18,7 @@ describe('shapeBookedRanges', () => {
     // Must not leak name, email, subject, body
     expect(JSON.stringify(result)).not.toContain('Anna')
     expect(JSON.stringify(result)).not.toContain('Private notes')
+    expect(JSON.stringify(result)).not.toContain('Bokad')
   })
 
   it('handles empty event list', () => {
