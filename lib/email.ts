@@ -32,7 +32,7 @@ export async function sendConfirmation(params: {
       '',
       '— Kvartersstugan',
     ]
-      .filter((line) => line !== null)
+      .filter(Boolean)
       .join('\n'),
   })
 }
