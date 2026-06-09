@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import type { BookedRange } from '@/lib/dates'
 import {
   getDaysInMonth,
@@ -8,12 +9,13 @@ import {
 } from '@/lib/dates'
 
 type Props = {
-  year:             number
-  month:            number
-  bookedRanges:     BookedRange[]
-  selectedCheckIn:  string | null
-  selectedCheckOut: string | null
-  onMonthChange:    (delta: number) => void
+  year:              number
+  month:             number
+  externalRanges?:   BookedRange[]   // passed from parent when available (overrides internal fetch)
+  selectedCheckIn:   string | null
+  selectedCheckOut:  string | null
+  onMonthChange:     (delta: number) => void
+  onRangesLoaded?:   (ranges: BookedRange[]) => void
 }
 
 function pad(n: number) {
@@ -23,13 +25,28 @@ function pad(n: number) {
 export default function AvailabilityCalendar({
   year,
   month,
-  bookedRanges,
+  externalRanges,
   selectedCheckIn,
   selectedCheckOut,
   onMonthChange,
+  onRangesLoaded,
 }: Props) {
+  const [fetchedRanges, setFetchedRanges] = useState<BookedRange[]>([])
+
+  useEffect(() => {
+    fetch(`/api/availability?year=${year}&month=${month}`)
+      .then((r) => r.json())
+      .then((ranges: BookedRange[]) => {
+        setFetchedRanges(ranges)
+        onRangesLoaded?.(ranges)
+      })
+      .catch(() => {})
+  }, [year, month])
+
+  const bookedRanges = externalRanges ?? fetchedRanges
+
   const daysInMonth    = getDaysInMonth(year, month)
-  const firstDayOfWeek = getFirstDayOfWeek(year, month) // 0=Mon
+  const firstDayOfWeek = getFirstDayOfWeek(year, month)
 
   function getDayStatus(day: number): 'booked' | 'selected' | 'free' {
     const dateStr = `${year}-${pad(month)}-${pad(day)}`
@@ -48,12 +65,9 @@ export default function AvailabilityCalendar({
   }
 
   const weekdays = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön']
-  // e.g. "juni 2026" — split on space to get "juni"
-  const monthSv = formatMonthYear(year, month).split(' ')[0]
 
   return (
     <div>
-      {/* Month navigation */}
       <div className="flex items-center justify-between mb-3">
         <button
           onClick={() => onMonthChange(-1)}
@@ -74,28 +88,20 @@ export default function AvailabilityCalendar({
         </button>
       </div>
 
-      {/* Weekday headers */}
       <div className="grid grid-cols-7 text-center text-xs text-gray-400 font-semibold mb-1">
-        {weekdays.map((d) => (
-          <span key={d}>{d}</span>
-        ))}
+        {weekdays.map((d) => <span key={d}>{d}</span>)}
       </div>
 
-      {/* Day grid */}
       <div className="grid grid-cols-7 text-center text-sm gap-y-1">
-        {/* Empty cells before first day */}
         {Array.from({ length: firstDayOfWeek }).map((_, i) => (
           <span key={`empty-${i}`} />
         ))}
-
         {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-          const status = getDayStatus(day)
+          const status    = getDayStatus(day)
+          const monthSv   = formatMonthYear(year, month).split(' ')[0]
           const statusLabel =
-            status === 'booked'
-              ? 'Upptaget'
-              : status === 'selected'
-              ? 'Ditt val'
-              : 'Ledigt'
+            status === 'booked' ? 'Upptaget' :
+            status === 'selected' ? 'Ditt val' : 'Ledigt'
 
           return (
             <span
@@ -103,11 +109,9 @@ export default function AvailabilityCalendar({
               aria-label={`${day} ${monthSv} ${year} — ${statusLabel}`}
               className={[
                 'rounded py-1 px-0.5',
-                status === 'booked'
-                  ? 'bg-red-100 text-red-800'
-                  : status === 'selected'
-                  ? 'bg-blue-100 text-blue-800 font-semibold'
-                  : 'text-gray-700',
+                status === 'booked'   ? 'bg-red-100 text-red-800' :
+                status === 'selected' ? 'bg-blue-100 text-blue-800 font-semibold' :
+                'text-gray-700',
               ].join(' ')}
             >
               {day}
@@ -116,19 +120,15 @@ export default function AvailabilityCalendar({
         })}
       </div>
 
-      {/* Legend */}
       <div className="flex gap-3 mt-3 text-xs text-gray-500">
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-red-100 inline-block" />
-          Upptaget
+          <span className="w-3 h-3 rounded bg-red-100 inline-block" /> Upptaget
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded bg-blue-100 inline-block" />
-          Ditt val
+          <span className="w-3 h-3 rounded bg-blue-100 inline-block" /> Ditt val
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-3 h-3 rounded border border-gray-200 inline-block" />
-          Ledigt
+          <span className="w-3 h-3 rounded border border-gray-200 inline-block" /> Ledigt
         </span>
       </div>
 

@@ -8,9 +8,10 @@ import { parse } from 'date-fns'
 
 type Props = {
   onBookedRangesChange?: (ranges: BookedRange[]) => void
+  onDatesChange?:        (checkIn: string, checkOut: string) => void
 }
 
-export default function BookingForm({ onBookedRangesChange }: Props) {
+export default function BookingForm({ onBookedRangesChange, onDatesChange }: Props) {
   const [checkIn,  setCheckIn]  = useState('')
   const [checkOut, setCheckOut] = useState('')
   const [name,     setName]     = useState('')
@@ -32,6 +33,8 @@ export default function BookingForm({ onBookedRangesChange }: Props) {
       setAvailability('idle')
       return
     }
+
+    onDatesChange?.(checkIn, checkOut)
 
     clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(async () => {
@@ -72,7 +75,7 @@ export default function BookingForm({ onBookedRangesChange }: Props) {
     }, 400)
 
     return () => clearTimeout(debounceRef.current)
-  }, [checkIn, checkOut, onBookedRangesChange])
+  }, [checkIn, checkOut, onBookedRangesChange, onDatesChange])
 
   const canSubmit =
     availability === 'available' && name.trim() && email.trim() && !submitting

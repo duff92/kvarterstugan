@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import BookingForm from '@/components/BookingForm'
 import AvailabilityCalendar from '@/components/AvailabilityCalendar'
 import type { BookedRange } from '@/lib/dates'
@@ -10,13 +10,15 @@ export default function Page() {
   const [calYear,  setCalYear]  = useState(now.getFullYear())
   const [calMonth, setCalMonth] = useState(now.getMonth() + 1)
   const [bookedRanges, setBookedRanges] = useState<BookedRange[]>([])
-  const [checkIn]  = useState<string | null>(null)
-  const [checkOut] = useState<string | null>(null)
+  const [checkIn,  setCheckIn]  = useState<string | null>(null)
+  const [checkOut, setCheckOut] = useState<string | null>(null)
 
   function handleMonthChange(delta: number) {
     const d = new Date(calYear, calMonth - 1 + delta, 1)
     setCalYear(d.getFullYear())
     setCalMonth(d.getMonth() + 1)
+    // Clear external ranges so calendar fetches the new month independently
+    setBookedRanges([])
   }
 
   return (
@@ -43,7 +45,10 @@ export default function Page() {
           <h2 id="booking-heading" className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-5">
             Ny bokning
           </h2>
-          <BookingForm onBookedRangesChange={setBookedRanges} />
+          <BookingForm
+            onBookedRangesChange={setBookedRanges}
+            onDatesChange={(ci, co) => { setCheckIn(ci); setCheckOut(co) }}
+          />
         </section>
 
         <section aria-labelledby="calendar-heading">
@@ -53,10 +58,11 @@ export default function Page() {
           <AvailabilityCalendar
             year={calYear}
             month={calMonth}
-            bookedRanges={bookedRanges}
+            externalRanges={bookedRanges.length > 0 ? bookedRanges : undefined}
             selectedCheckIn={checkIn}
             selectedCheckOut={checkOut}
             onMonthChange={handleMonthChange}
+            onRangesLoaded={setBookedRanges}
           />
         </section>
       </main>

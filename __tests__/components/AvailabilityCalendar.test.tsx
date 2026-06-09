@@ -1,7 +1,13 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import AvailabilityCalendar from '@/components/AvailabilityCalendar'
 import type { BookedRange } from '@/lib/dates'
+
+beforeEach(() => {
+  global.fetch = vi.fn().mockResolvedValue({
+    json: async () => [],
+  } as unknown as Response)
+})
 
 const bookedRanges: BookedRange[] = [
   { start: '2026-06-05', end: '2026-06-08' },
@@ -13,7 +19,7 @@ describe('AvailabilityCalendar', () => {
       <AvailabilityCalendar
         year={2026}
         month={6}
-        bookedRanges={bookedRanges}
+        externalRanges={bookedRanges}
         selectedCheckIn={null}
         selectedCheckOut={null}
         onMonthChange={vi.fn()}
@@ -29,7 +35,7 @@ describe('AvailabilityCalendar', () => {
       <AvailabilityCalendar
         year={2026}
         month={6}
-        bookedRanges={[]}
+        externalRanges={[]}
         selectedCheckIn={null}
         selectedCheckOut={null}
         onMonthChange={onMonthChange}
@@ -45,7 +51,7 @@ describe('AvailabilityCalendar', () => {
       <AvailabilityCalendar
         year={2026}
         month={6}
-        bookedRanges={[]}
+        externalRanges={[]}
         selectedCheckIn={null}
         selectedCheckOut={null}
         onMonthChange={onMonthChange}
@@ -60,7 +66,7 @@ describe('AvailabilityCalendar', () => {
       <AvailabilityCalendar
         year={2026}
         month={6}
-        bookedRanges={bookedRanges}
+        externalRanges={bookedRanges}
         selectedCheckIn={null}
         selectedCheckOut={null}
         onMonthChange={vi.fn()}
