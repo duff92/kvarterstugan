@@ -9,7 +9,9 @@ export default function Page() {
   const now = new Date()
   const [calYear,  setCalYear]  = useState(now.getFullYear())
   const [calMonth, setCalMonth] = useState(now.getMonth() + 1)
-  const [bookedRanges, setBookedRanges] = useState<BookedRange[]>([])
+  // formRanges: set by BookingForm's multi-month fetch — passed as externalRanges to calendar
+  // calRanges: set by calendar's own per-month fetch — kept separate to avoid last-write-wins race
+  const [formRanges, setFormRanges] = useState<BookedRange[]>([])
   const [checkIn,  setCheckIn]  = useState<string | null>(null)
   const [checkOut, setCheckOut] = useState<string | null>(null)
 
@@ -17,8 +19,8 @@ export default function Page() {
     const d = new Date(calYear, calMonth - 1 + delta, 1)
     setCalYear(d.getFullYear())
     setCalMonth(d.getMonth() + 1)
-    // Clear external ranges so calendar fetches the new month independently
-    setBookedRanges([])
+    // Clear form ranges so calendar self-fetches for the new month
+    setFormRanges([])
   }
 
   return (
@@ -46,7 +48,7 @@ export default function Page() {
             Ny bokning
           </h2>
           <BookingForm
-            onBookedRangesChange={setBookedRanges}
+            onBookedRangesChange={setFormRanges}
             onDatesChange={(ci, co) => { setCheckIn(ci); setCheckOut(co) }}
           />
         </section>
@@ -58,11 +60,11 @@ export default function Page() {
           <AvailabilityCalendar
             year={calYear}
             month={calMonth}
-            externalRanges={bookedRanges.length > 0 ? bookedRanges : undefined}
+            externalRanges={formRanges.length > 0 ? formRanges : undefined}
             selectedCheckIn={checkIn}
             selectedCheckOut={checkOut}
             onMonthChange={handleMonthChange}
-            onRangesLoaded={setBookedRanges}
+            onRangesLoaded={() => {/* calendar manages its own fetchedRanges state */}}
           />
         </section>
       </main>

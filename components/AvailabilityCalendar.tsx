@@ -41,7 +41,7 @@ export default function AvailabilityCalendar({
         onRangesLoaded?.(ranges)
       })
       .catch(() => {})
-  }, [year, month])
+  }, [year, month, onRangesLoaded])
 
   const bookedRanges = externalRanges ?? fetchedRanges
 
