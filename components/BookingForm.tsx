@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import AvailabilityBadge from './AvailabilityBadge'
 import type { BookedRange } from '@/lib/dates'
 import { isRangeConflicting } from '@/lib/dates'
+import { parse } from 'date-fns'
 
 type Props = {
   onBookedRangesChange?: (ranges: BookedRange[]) => void
@@ -36,15 +37,34 @@ export default function BookingForm({ onBookedRangesChange }: Props) {
     debounceRef.current = setTimeout(async () => {
       setAvailability('loading')
       try {
-        const date = new Date(checkIn)
-        const year  = date.getFullYear()
-        const month = date.getMonth() + 1
-        const res   = await fetch(`/api/availability?year=${year}&month=${month}`)
-        const ranges: BookedRange[] = await res.json()
-        setBookedRanges(ranges)
-        onBookedRangesChange?.(ranges)
+        // Use date-fns parse to avoid UTC midnight offset bug with new Date('YYYY-MM-DD')
+        const inDate  = parse(checkIn,  'yyyy-MM-dd', new Date())
+        const outDate = parse(checkOut, 'yyyy-MM-dd', new Date())
+
+        // Fetch all months the stay spans to catch cross-month conflicts
+        const months: Array<{ year: number; month: number }> = []
+        const cursor = new Date(inDate.getFullYear(), inDate.getMonth(), 1)
+        while (
+          cursor.getFullYear() < outDate.getFullYear() ||
+          (cursor.getFullYear() === outDate.getFullYear() &&
+           cursor.getMonth() <= outDate.getMonth())
+        ) {
+          months.push({ year: cursor.getFullYear(), month: cursor.getMonth() + 1 })
+          cursor.setMonth(cursor.getMonth() + 1)
+        }
+
+        const allRanges = (
+          await Promise.all(
+            months.map((m) =>
+              fetch(`/api/availability?year=${m.year}&month=${m.month}`).then((r) => r.json())
+            )
+          )
+        ).flat() as BookedRange[]
+
+        setBookedRanges(allRanges)
+        onBookedRangesChange?.(allRanges)
         setAvailability(
-          isRangeConflicting(checkIn, checkOut, ranges) ? 'unavailable' : 'available'
+          isRangeConflicting(checkIn, checkOut, allRanges) ? 'unavailable' : 'available'
         )
       } catch {
         setAvailability('idle')
@@ -52,10 +72,10 @@ export default function BookingForm({ onBookedRangesChange }: Props) {
     }, 400)
 
     return () => clearTimeout(debounceRef.current)
-  }, [checkIn, checkOut])
+  }, [checkIn, checkOut, onBookedRangesChange])
 
   const canSubmit =
-    availability === 'available' && name.trim() && email && !submitting
+    availability === 'available' && name.trim() && email.trim() && !submitting
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
