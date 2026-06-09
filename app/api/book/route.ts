@@ -83,9 +83,9 @@ export async function POST(req: NextRequest) {
   // Send email after booking is confirmed — a Resend failure does not undo the booking
   try {
     await sendConfirmation({ to: email, name, checkIn, checkOut, notes })
-  } catch {
+  } catch (err) {
     // Log but don't fail — booking is already in the calendar
-    console.error('Failed to send confirmation email to', email)
+    console.error('Failed to send confirmation email to', email, err)
   }
 
   return NextResponse.json({ ok: true })
