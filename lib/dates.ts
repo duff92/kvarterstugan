@@ -1,4 +1,4 @@
-import { format, getDaysInMonth as dfnsDaysInMonth } from 'date-fns'
+import { format, getDaysInMonth as dfnsDaysInMonth, parse } from 'date-fns'
 import { sv } from 'date-fns/locale'
 
 export interface BookedRange {
@@ -6,6 +6,7 @@ export interface BookedRange {
   end: string   // YYYY-MM-DD (exclusive — checkout day)
 }
 
+// Returns a wall-clock noon string — callers must set timeZone: 'Europe/Stockholm' when passing to Graph API
 export function buildNoonISOString(dateStr: string): string {
   return `${dateStr}T12:00:00`
 }
@@ -31,7 +32,8 @@ export function formatMonthYear(year: number, month: number): string {
 }
 
 export function formatDateSv(dateStr: string): string {
-  return format(new Date(dateStr), 'd MMM', { locale: sv })
+  // Use parse() to treat dateStr as local time — new Date('YYYY-MM-DD') parses as UTC midnight
+  return format(parse(dateStr, 'yyyy-MM-dd', new Date()), 'd MMM', { locale: sv })
 }
 
 export function getFirstDayOfWeek(year: number, month: number): number {
