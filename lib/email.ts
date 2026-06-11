@@ -2,6 +2,7 @@ import { ClientSecretCredential } from '@azure/identity'
 import { Client } from '@microsoft/microsoft-graph-client'
 import { TokenCredentialAuthenticationProvider } from '@microsoft/microsoft-graph-client/authProviders/azureTokenCredentials'
 import { formatDateSv } from '@/lib/dates'
+import { calculatePrice, countNights, getPricePerDay } from "@/lib/pricing";
 
 function getClient(): Client {
   const credential = new ClientSecretCredential(
@@ -33,54 +34,69 @@ async function sendMail(params: {
 }
 
 export async function sendConfirmation(params: {
-  to:       string
-  name:     string
-  checkIn:  string // YYYY-MM-DD
-  checkOut: string // YYYY-MM-DD
-  notes:    string
+  to: string;
+  name: string;
+  checkIn: string; // YYYY-MM-DD
+  checkOut: string; // YYYY-MM-DD
+  house: string;
+  notes: string;
 }): Promise<void> {
-  const { to, name, checkIn, checkOut, notes } = params
-  const from         = process.env.CALENDAR_USER!
-  const notifyEmail  = process.env.NOTIFY_EMAIL!
-  const checkInFmt   = formatDateSv(checkIn)
-  const checkOutFmt  = formatDateSv(checkOut)
+  const { to, name, checkIn, checkOut, house, notes } = params;
+  const from = process.env.CALENDAR_USER!;
+  const notifyEmail = process.env.NOTIFY_EMAIL!;
+  const checkInFmt = formatDateSv(checkIn);
+  const checkOutFmt = formatDateSv(checkOut);
+  const nights = countNights(checkIn, checkOut);
+  const total = calculatePrice(checkIn, checkOut);
+  const pricePerDay = getPricePerDay();
 
   const confirmationBody = [
     `Hej ${name},`,
-    '',
-    'Din bokning av Kvartersstugan är bekräftad!',
-    '',
+    "",
+    "Din bokning av Bäckvägens samfällighetsförenings Kvartersstuga är bekräftad!",
+    "Nyckel lämnas ut i din brevlåda innan din incheckningstid av styrelsen.",
+    "",
     `Incheckning:  ${checkInFmt} kl 12:00`,
     `Utcheckning:  ${checkOutFmt} kl 12:00`,
-    notes ? `Meddelande: ${notes}` : '',
-    '',
-    'Frågor? Kontakta styrelsen på styrelsen@asabackvag.se',
-    '',
-    '— Kvartersstugan',
-  ].filter(Boolean).join('\n')
+    `Pris:         ${nights} dygn × ${pricePerDay} kr = ${total} kr`,
+    notes ? `Meddelande: ${notes}` : "",
+    "",
+    "Betalning:",
+    `Gör en extra inbetalning på samma nummer som månadsavgiften, men märk den med "Hyra kvarterstuga ${house}". ${pricePerDay} kr per dygn.`,
+    "",
+    "Frågor? Kontakta styrelsen på styrelsen@asabackvag.se",
+    "",
+    "— Styrelsen Bäckvägens samfällighetsförening",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const notificationBody = [
-    'Ny bokning av Kvartersstugan',
-    '',
+    "Ny bokning av Bäckvägens samfällighetsförenings Kvartersstuga",
+    "",
     `Namn:         ${name}`,
     `E-post:       ${to}`,
+    `Husnummer:    ${house}`,
     `Incheckning:  ${checkInFmt} kl 12:00`,
     `Utcheckning:  ${checkOutFmt} kl 12:00`,
-    notes ? `Meddelande:   ${notes}` : '',
-  ].filter(Boolean).join('\n')
+    `Pris:         ${nights} dygn × ${pricePerDay} kr = ${total} kr`,
+    notes ? `Meddelande:   ${notes}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   await Promise.all([
     sendMail({
       from,
       to,
-      subject: 'Bokningsbekräftelse — Kvartersstugan',
-      body:    confirmationBody,
+      subject: "Bokningsbekräftelse — Kvartersstugan",
+      body: confirmationBody,
     }),
     sendMail({
       from,
-      to:      notifyEmail,
+      to: notifyEmail,
       subject: `Ny bokning: ${name} ${checkInFmt}–${checkOutFmt}`,
-      body:    notificationBody,
+      body: notificationBody,
     }),
-  ])
+  ]);
 }

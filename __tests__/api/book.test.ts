@@ -31,6 +31,7 @@ const validBody = {
   checkOut: '2026-06-24',
   name:     'Anna',
   email:    'anna@example.com',
+  house:    '7A',
   notes:    '',
 }
 
@@ -48,6 +49,7 @@ describe('POST /api/book', () => {
       name:     'Anna',
       checkIn:  '2026-06-20',
       checkOut: '2026-06-24',
+      house:    '7A',
       notes:    '',
     })
   })
@@ -74,6 +76,12 @@ describe('POST /api/book', () => {
 
   it('returns 400 when email is invalid', async () => {
     const res = await POST(makeRequest({ ...validBody, email: 'not-an-email' }))
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 400 when house number is missing', async () => {
+    const { house: _h, ...noHouse } = validBody
+    const res = await POST(makeRequest(noHouse))
     expect(res.status).toBe(400)
   })
 

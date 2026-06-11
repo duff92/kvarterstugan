@@ -66,6 +66,7 @@ export interface BookingInput {
   checkOut: string // YYYY-MM-DD
   name:     string
   email:    string
+  house:    string
   notes:    string
 }
 
@@ -85,7 +86,7 @@ export async function createBooking(input: BookingInput): Promise<void> {
     },
     body: {
       contentType: 'text',
-      content: `Namn: ${input.name}\nE-post: ${input.email}\nMeddelande: ${input.notes}`,
+      content: `Namn: ${input.name}\nE-post: ${input.email}\nHusnummer: ${input.house}\nMeddelande: ${input.notes}`,
     },
     showAs: 'busy',
   })

@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import AvailabilityBadge from './AvailabilityBadge'
 import type { BookedRange } from '@/lib/dates'
-import { isRangeConflicting } from '@/lib/dates'
+import { isRangeConflicting, formatDateSv } from "@/lib/dates";
+import { calculatePrice } from "@/lib/pricing";
 import { parse } from 'date-fns'
 
 type Props = {
@@ -16,6 +17,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
   const [checkOut, setCheckOut] = useState('')
   const [name,     setName]     = useState('')
   const [email,    setEmail]    = useState('')
+  const [house, setHouse] = useState("");
   const [notes,    setNotes]    = useState('')
 
   const [availability, setAvailability] = useState<
@@ -79,7 +81,11 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
   }, [checkIn, checkOut, onBookedRangesChange, onDatesChange])
 
   const canSubmit =
-    availability === 'available' && name.trim() && email.trim() && !submitting
+    availability === "available" &&
+    name.trim() &&
+    email.trim() &&
+    house.trim() &&
+    !submitting;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -87,11 +93,11 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
     setSubmitting(true)
     setSubmitError('')
     try {
-      const res = await fetch('/api/book', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ checkIn, checkOut, name, email, notes }),
-      })
+      const res = await fetch("/api/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ checkIn, checkOut, name, email, house, notes }),
+      });
       if (res.status === 409) {
         setAvailability('unavailable')
         setSubmitError('Tyvärr är de valda datumen inte längre tillgängliga.')
@@ -116,7 +122,12 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
         <button
           onClick={() => {
             setSubmitSuccess(false)
-            setCheckIn(''); setCheckOut(''); setName(''); setEmail(''); setNotes('')
+            setCheckIn("");
+            setCheckOut("");
+            setName("");
+            setEmail("");
+            setHouse("");
+            setNotes("");
             setAvailability('idle')
           }}
           className="mt-4 text-sm underline text-green-700"
@@ -130,7 +141,10 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label htmlFor="checkIn" className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+        <label
+          htmlFor="checkIn"
+          className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
+        >
           Incheckning
         </label>
         <input
@@ -145,7 +159,10 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
       </div>
 
       <div>
-        <label htmlFor="checkOut" className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+        <label
+          htmlFor="checkOut"
+          className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
+        >
           Utcheckning
         </label>
         <input
@@ -162,7 +179,10 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
       <AvailabilityBadge status={availability} />
 
       <div>
-        <label htmlFor="name" className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+        <label
+          htmlFor="name"
+          className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
+        >
           Ditt namn
         </label>
         <input
@@ -177,7 +197,10 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+        <label
+          htmlFor="email"
+          className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
+        >
           E-postadress
         </label>
         <input
@@ -192,7 +215,28 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
       </div>
 
       <div>
-        <label htmlFor="notes" className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+        <label
+          htmlFor="house"
+          className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
+        >
+          Husnummer (Krävs för att mappa mot extra inbetalning)
+        </label>
+        <input
+          id="house"
+          type="text"
+          value={house}
+          onChange={(e) => setHouse(e.target.value)}
+          placeholder="t.ex. 75B"
+          className="w-full border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
+          required
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="notes"
+          className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
+        >
           Meddelande (valfritt)
         </label>
         <textarea
@@ -204,8 +248,19 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
         />
       </div>
 
+      {checkIn && checkOut && checkOut > checkIn && (
+        <p className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
+          Bokning mellan <strong>{formatDateSv(checkIn)}</strong> och{" "}
+          <strong>{formatDateSv(checkOut)}</strong> för{" "}
+          <strong>{calculatePrice(checkIn, checkOut)} kr</strong>.
+        </p>
+      )}
+
       {submitError && (
-        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+        <p
+          role="alert"
+          className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+        >
           {submitError}
         </p>
       )}
@@ -215,15 +270,18 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
         disabled={!canSubmit}
         className="bg-gray-900 text-white rounded-md py-3 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 transition-colors"
       >
-        {submitting ? 'Skickar…' : 'Skicka bokning'}
+        {submitting ? "Skickar…" : "Skicka bokning"}
       </button>
 
       <p className="text-xs text-gray-600 leading-relaxed">
-        Frågor eller problem? Kontakta styrelsen på{' '}
-        <a href="mailto:styrelsen@asabackvag.se" className="underline text-gray-700">
+        Frågor eller problem? Kontakta styrelsen på{" "}
+        <a
+          href="mailto:styrelsen@asabackvag.se"
+          className="underline text-gray-700"
+        >
           styrelsen@asabackvag.se
         </a>
       </p>
     </form>
-  )
+  );
 }

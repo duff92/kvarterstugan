@@ -18,6 +18,7 @@ describe('BookingForm', () => {
     expect(screen.getByLabelText(/utcheckning/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/ditt namn/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/e-postadress/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/husnummer/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/meddelande/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /skicka bokning/i })).toBeInTheDocument()
   })
@@ -63,12 +64,16 @@ describe('BookingForm', () => {
     await userEvent.type(screen.getByLabelText(/utcheckning/i), '2026-06-24')
     await userEvent.type(screen.getByLabelText(/ditt namn/i), 'Anna')
     await userEvent.type(screen.getByLabelText(/e-postadress/i), 'anna@example.com')
+    await userEvent.type(screen.getByLabelText(/husnummer/i), '7A')
 
     // Wait for the availability badge to appear, confirming the fetch resolved
     await waitFor(
       () => expect(screen.getByRole('status')).toBeInTheDocument(),
       { timeout: 2000 }
     )
+
+    // Price summary: 4 nights × 150 kr default
+    expect(screen.getByText(/bokning mellan/i)).toHaveTextContent('600 kr')
 
     await userEvent.click(screen.getByRole('button', { name: /skicka bokning/i }))
 
