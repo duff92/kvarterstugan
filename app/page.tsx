@@ -30,16 +30,23 @@ export default function Page() {
 
   return (
     <div>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:bg-white focus:text-gray-900 focus:px-4 focus:py-2 focus:rounded-md focus:ring-2 focus:ring-gray-800"
+      >
+        Hoppa till innehåll
+      </a>
+
       {/* Header */}
       <header className="bg-gray-900 text-white px-6 py-4 flex items-center gap-3">
-        <span className="text-2xl">🏠</span>
-        <span className="font-bold text-lg">Kvartersstugan</span>
-        <span className="ml-auto text-sm text-gray-400">Boka din vistelse</span>
+        <span className="text-2xl" aria-hidden="true">🏠</span>
+        <h1 className="font-bold text-lg">Kvartersstugan</h1>
+        <span className="ml-auto text-sm text-gray-300">Boka din vistelse</span>
       </header>
 
       {/* Info banner */}
       <div className="bg-yellow-50 border-b border-yellow-200 px-6 py-2 text-sm text-yellow-800 flex items-center gap-2">
-        <span>🕛</span>
+        <span aria-hidden="true">🕛</span>
         <span>
           Bokning gäller alltid från <strong>kl 12:00</strong> incheckning till{' '}
           <strong>kl 12:00</strong> utcheckning (hela dygn).
@@ -47,9 +54,9 @@ export default function Page() {
       </div>
 
       {/* Two-column layout */}
-      <main className="max-w-4xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-        <section aria-labelledby="booking-heading">
-          <h2 id="booking-heading" className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-5">
+      <main id="main-content" className="max-w-4xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <section aria-labelledby="booking-heading" className="min-w-0 order-2 md:order-1">
+          <h2 id="booking-heading" className="text-xs font-bold uppercase tracking-widest text-gray-600 mb-5">
             Ny bokning
           </h2>
           <BookingForm
@@ -58,8 +65,8 @@ export default function Page() {
           />
         </section>
 
-        <section aria-labelledby="calendar-heading">
-          <h2 id="calendar-heading" className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-5">
+        <section aria-labelledby="calendar-heading" className="min-w-0 order-1 md:order-2">
+          <h2 id="calendar-heading" className="text-xs font-bold uppercase tracking-widest text-gray-600 mb-5">
             Tillgänglighet
           </h2>
           <AvailabilityCalendar

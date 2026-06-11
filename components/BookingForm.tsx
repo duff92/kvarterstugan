@@ -108,7 +108,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
 
   if (submitSuccess) {
     return (
-      <div className="rounded-lg bg-green-50 border border-green-300 p-6 text-center">
+      <div role="status" className="rounded-lg bg-green-50 border border-green-300 p-6 text-center">
         <p className="text-green-800 font-semibold text-lg">Bokning bekräftad!</p>
         <p className="text-green-700 mt-1 text-sm">
           En bekräftelse har skickats till {email}.
@@ -139,7 +139,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           value={checkIn}
           min={new Date().toISOString().slice(0, 10)}
           onChange={(e) => setCheckIn(e.target.value)}
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
+          className="w-full appearance-none border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
           required
         />
       </div>
@@ -154,7 +154,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           value={checkOut}
           min={checkIn || new Date().toISOString().slice(0, 10)}
           onChange={(e) => setCheckOut(e.target.value)}
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
+          className="w-full appearance-none border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
           required
         />
       </div>
@@ -171,7 +171,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoComplete="name"
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
+          className="w-full border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
           required
         />
       </div>
@@ -186,7 +186,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="email"
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
+          className="w-full border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
           required
         />
       </div>
@@ -200,7 +200,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800 resize-none"
+          className="w-full border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800 resize-none"
         />
       </div>
 
@@ -218,9 +218,9 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
         {submitting ? 'Skickar…' : 'Skicka bokning'}
       </button>
 
-      <p className="text-xs text-gray-400 leading-relaxed">
+      <p className="text-xs text-gray-600 leading-relaxed">
         Frågor eller problem? Kontakta styrelsen på{' '}
-        <a href="mailto:styrelsen@asabackvag.se" className="underline text-gray-500">
+        <a href="mailto:styrelsen@asabackvag.se" className="underline text-gray-700">
           styrelsen@asabackvag.se
         </a>
       </p>

@@ -89,7 +89,7 @@ export default function AvailabilityCalendar({
         </button>
       </div>
 
-      <div className="grid grid-cols-7 text-center text-xs text-gray-400 font-semibold mb-1">
+      <div className="grid grid-cols-7 text-center text-xs text-gray-600 font-semibold mb-1">
         {weekdays.map((d) => <span key={d}>{d}</span>)}
       </div>
 
@@ -121,7 +121,7 @@ export default function AvailabilityCalendar({
         })}
       </div>
 
-      <div className="flex gap-3 mt-3 text-xs text-gray-500">
+      <div className="flex gap-3 mt-3 text-xs text-gray-700">
         <span className="flex items-center gap-1">
           <span className="w-3 h-3 rounded bg-red-100 inline-block" /> Upptaget
         </span>
@@ -133,7 +133,7 @@ export default function AvailabilityCalendar({
         </span>
       </div>
 
-      <p className="mt-3 text-xs text-gray-400">
+      <p className="mt-3 text-xs text-gray-600">
         Kalendern visar bara om datum är lediga eller bokade — inga personuppgifter visas.
       </p>
     </div>
