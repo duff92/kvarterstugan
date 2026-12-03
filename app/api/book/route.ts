@@ -27,7 +27,7 @@ function isValidEmail(email: string) {
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
   if (isRateLimited(ip)) {
-    return NextResponse.json({ error: 'För många försök. Försök igen om en stund.' }, { status: 429 })
+    return NextResponse.json({ error: 'För många bokningsförsök. Vänta en stund och försök igen.' }, { status: 429 })
   }
 
   const body = await req.json()
@@ -35,26 +35,26 @@ export async function POST(req: NextRequest) {
 
   // Validation
   if (!name?.trim()) {
-    return NextResponse.json({ error: 'Namn krävs' }, { status: 400 })
+    return NextResponse.json({ error: 'Ange ditt namn.' }, { status: 400 })
   }
   if (name.trim().length > 200) {
-    return NextResponse.json({ error: 'Namn är för långt' }, { status: 400 })
+    return NextResponse.json({ error: 'Namnet är för långt (max 200 tecken).' }, { status: 400 })
   }
   if (!email || !isValidEmail(email)) {
-    return NextResponse.json({ error: 'Ogiltig e-postadress' }, { status: 400 })
+    return NextResponse.json({ error: 'Ange en giltig e-postadress.' }, { status: 400 })
   }
   if (!house?.trim()) {
-    return NextResponse.json({ error: 'Husnummer krävs' }, { status: 400 })
+    return NextResponse.json({ error: 'Ange ditt husnummer.' }, { status: 400 })
   }
   if (house.trim().length > 20) {
-    return NextResponse.json({ error: 'Husnummer är för långt' }, { status: 400 })
+    return NextResponse.json({ error: 'Husnumret är för långt (max 20 tecken).' }, { status: 400 })
   }
   if (notes.length > 2000) {
-    return NextResponse.json({ error: 'Meddelandet är för långt (max 2000 tecken)' }, { status: 400 })
+    return NextResponse.json({ error: 'Meddelandet är för långt (max 2 000 tecken).' }, { status: 400 })
   }
   if (!checkIn || !checkOut || checkOut <= checkIn) {
     return NextResponse.json(
-      { error: 'Utcheckning måste vara efter incheckning' },
+      { error: 'Utcheckningen måste vara efter incheckningen.' },
       { status: 400 }
     )
   }
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
 
   if (isRangeConflicting(checkIn, checkOut, allRanges)) {
     return NextResponse.json(
-      { error: 'Tyvärr är de valda datumen inte längre tillgängliga' },
+      { error: 'Tyvärr är de valda datumen inte längre lediga. Välj andra datum.' },
       { status: 409 }
     )
   }
@@ -83,10 +83,10 @@ export async function POST(req: NextRequest) {
   try {
     await createBooking({ checkIn, checkOut, name, email, house, notes })
   } catch {
-    return NextResponse.json({ error: 'Bokning misslyckades. Försök igen.' }, { status: 502 })
+    return NextResponse.json({ error: 'Bokningen kunde inte genomföras. Försök igen om en stund.' }, { status: 502 })
   }
 
-  // Send email after booking is confirmed — a Resend failure does not undo the booking
+  // Send email after booking is confirmed — an email failure does not undo the booking
   try {
     await sendConfirmation({ to: email, name, checkIn, checkOut, house, notes })
   } catch (err) {

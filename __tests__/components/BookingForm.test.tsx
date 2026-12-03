@@ -73,12 +73,12 @@ describe('BookingForm', () => {
     )
 
     // Price summary: 4 nights × 150 kr default
-    expect(screen.getByText(/bokning mellan/i)).toHaveTextContent('600 kr')
+    expect(screen.getByText(/din bokning:/i)).toHaveTextContent('600 kr')
 
     await userEvent.click(screen.getByRole('button', { name: /skicka bokning/i }))
 
     await waitFor(() => {
-      expect(screen.getByText(/bokning bekräftad/i)).toBeInTheDocument()
+      expect(screen.getByText(/din bokning är bekräftad/i)).toBeInTheDocument()
     })
   })
 })

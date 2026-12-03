@@ -13,11 +13,11 @@ const STATUS_CONFIG: Record<'loading' | 'available' | 'unavailable', StatusConfi
   },
   available: {
     cls: 'bg-green-50 border-green-300 text-green-800',
-    text: '✓ Tillgängligt',
+    text: '✓ Datumen är lediga',
   },
   unavailable: {
     cls: 'bg-red-50 border-red-300 text-red-800',
-    text: '✗ Upptaget — välj andra datum',
+    text: '✗ Datumen är redan bokade – välj andra datum',
   },
 }
 
