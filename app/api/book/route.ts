@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getBookedRanges, createBooking } from '@/lib/graph'
+import { getBookedEventsBetween, createBooking } from '@/lib/graph'
 import { sendConfirmation } from '@/lib/email'
 import { isRangeConflicting } from '@/lib/dates'
+import { getBaseUrl, manageUrlFor, validateStayDates } from '@/lib/booking-rules'
 
 // Simple in-memory rate limiter: max 3 booking attempts per IP per hour
 export const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
@@ -52,47 +53,41 @@ export async function POST(req: NextRequest) {
   if (notes.length > 2000) {
     return NextResponse.json({ error: 'Meddelandet är för långt (max 2 000 tecken).' }, { status: 400 })
   }
-  if (!checkIn || !checkOut || checkOut <= checkIn) {
-    return NextResponse.json(
-      { error: 'Utcheckningen måste vara efter incheckningen.' },
-      { status: 400 }
-    )
+  const dateError = validateStayDates(checkIn, checkOut)
+  if (dateError) {
+    return NextResponse.json({ error: dateError }, { status: 400 })
   }
 
-  // Conflict check — fetch both months in case booking spans month boundary
-  const checkInDate  = new Date(checkIn)
-  const checkOutDate = new Date(checkOut)
-  const months: Array<{ year: number; month: number }> = []
-  const cursor = new Date(checkInDate.getFullYear(), checkInDate.getMonth(), 1)
-  while (cursor <= checkOutDate) {
-    months.push({ year: cursor.getFullYear(), month: cursor.getMonth() + 1 })
-    cursor.setMonth(cursor.getMonth() + 1)
+  let existing
+  try {
+    existing = await getBookedEventsBetween(checkIn, checkOut)
+  } catch {
+    return NextResponse.json({ error: 'Kunde inte kontrollera tillgänglighet. Försök igen om en stund.' }, { status: 502 })
   }
 
-  const allRanges = (
-    await Promise.all(months.map((m) => getBookedRanges(m.year, m.month)))
-  ).flat()
-
-  if (isRangeConflicting(checkIn, checkOut, allRanges)) {
+  if (isRangeConflicting(checkIn, checkOut, existing)) {
     return NextResponse.json(
       { error: 'Tyvärr är de valda datumen inte längre lediga. Välj andra datum.' },
       { status: 409 }
     )
   }
 
+  let token: string
   try {
-    await createBooking({ checkIn, checkOut, name, email, house, notes })
+    ;({ token } = await createBooking({ checkIn, checkOut, name, email, house, notes }))
   } catch {
     return NextResponse.json({ error: 'Bokningen kunde inte genomföras. Försök igen om en stund.' }, { status: 502 })
   }
 
+  const manageUrl = manageUrlFor(getBaseUrl(req.nextUrl.origin), token)
+
   // Send email after booking is confirmed — an email failure does not undo the booking
   try {
-    await sendConfirmation({ to: email, name, checkIn, checkOut, house, notes })
+    await sendConfirmation({ to: email, name, checkIn, checkOut, house, notes, manageUrl })
   } catch (err) {
     // Log but don't fail — booking is already in the calendar
     console.error('Failed to send confirmation email to', email, err)
   }
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, token })
 }

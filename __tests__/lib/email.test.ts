@@ -12,6 +12,13 @@ describe('buildConfirmationHtml', () => {
     expect(html).not.toContain('Ditt meddelande')
   })
 
+  it('includes the personal manage link when given', () => {
+    const html = buildConfirmationHtml(base, { manageUrl: 'https://example.com/bokning/abc' })
+    expect(html).toContain('href="https://example.com/bokning/abc"')
+    expect(html).toContain('Hantera din bokning')
+    expect(buildConfirmationHtml(base)).not.toContain('Hantera din bokning')
+  })
+
   it('escapes user-provided content', () => {
     const html = buildConfirmationHtml({ ...base, name: '<b>Eve</b>', notes: '<script>x</script>' })
     expect(html).toContain('&lt;b&gt;Eve&lt;/b&gt;')

@@ -20,6 +20,13 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Bokningsflöde
+
+- Datum väljs i en intervall-datepicker som visar lediga/upptagna dagar. Tidigaste incheckning är dagen efter dagens datum (svensk tid).
+- Efter bokning skickas användaren till `/bokning/<token>`, en bekräftelsesida som också är den personliga sidan för att ändra datum eller avboka. Samma länk skickas i bekräftelsemejlet.
+- Token och bokningsuppgifter sparas som extended properties på kalenderhändelsen i Outlook (Microsoft Graph). Ändringar och avbokningar mejlas till `NOTIFY_EMAIL` och till den som bokat.
+- Sätt `SITE_URL` till den publika adressen så att länkarna i mejlen blir rätt.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
