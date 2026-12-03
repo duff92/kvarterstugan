@@ -69,7 +69,7 @@ export default function BookingForm() {
   }
 
   const inputCls =
-    'w-full border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800'
+    'w-full border border-gray-500 rounded-md px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-gray-800'
   const labelCls = 'block text-xs font-semibold uppercase tracking-wide text-gray-600 mb-1'
 
   return (
