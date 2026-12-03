@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import AvailabilityBadge from './AvailabilityBadge'
 import type { BookedRange } from '@/lib/dates'
 import { isRangeConflicting, formatDateSv } from "@/lib/dates";
-import { calculatePrice } from "@/lib/pricing";
+import { calculatePrice, countNights } from "@/lib/pricing";
 import { parse } from 'date-fns'
 
 type Props = {
@@ -100,10 +100,10 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
       });
       if (res.status === 409) {
         setAvailability('unavailable')
-        setSubmitError('Tyvärr är de valda datumen inte längre tillgängliga.')
+        setSubmitError('Någon hann boka de här datumen precis före dig. Välj andra datum och försök igen.')
       } else if (!res.ok) {
         const data = await res.json()
-        setSubmitError(data.error ?? 'Något gick fel. Försök igen.')
+        setSubmitError(data.error ?? 'Något gick fel och bokningen kunde inte genomföras. Försök igen om en stund.')
       } else {
         setSubmitSuccess(true)
       }
@@ -115,9 +115,10 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
   if (submitSuccess) {
     return (
       <div role="status" className="rounded-lg bg-green-50 border border-green-300 p-6 text-center">
-        <p className="text-green-800 font-semibold text-lg">Bokning bekräftad!</p>
+        <p className="text-green-800 font-semibold text-lg">Tack! Din bokning är bekräftad.</p>
         <p className="text-green-700 mt-1 text-sm">
-          En bekräftelse har skickats till {email}.
+          Vi har skickat en bekräftelse med betalningsinformation till{" "}
+          <strong>{email}</strong>. Hittar du den inte? Titta i skräpposten.
         </p>
         <button
           onClick={() => {
@@ -219,14 +220,18 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           htmlFor="house"
           className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
         >
-          Husnummer (Krävs för att mappa mot extra inbetalning)
+          Husnummer
         </label>
+        <p id="house-hint" className="text-xs text-gray-600 mb-1">
+          Behövs för att vi ska kunna koppla din betalning till bokningen.
+        </p>
         <input
           id="house"
           type="text"
           value={house}
           onChange={(e) => setHouse(e.target.value)}
           placeholder="t.ex. 75B"
+          aria-describedby="house-hint"
           className="w-full border border-gray-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-800"
           required
         />
@@ -237,7 +242,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
           htmlFor="notes"
           className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1"
         >
-          Meddelande (valfritt)
+          Meddelande till styrelsen (valfritt)
         </label>
         <textarea
           id="notes"
@@ -250,8 +255,9 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
 
       {checkIn && checkOut && checkOut > checkIn && (
         <p className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-md px-3 py-2">
-          Bokning mellan <strong>{formatDateSv(checkIn)}</strong> och{" "}
-          <strong>{formatDateSv(checkOut)}</strong> för{" "}
+          Din bokning: <strong>{formatDateSv(checkIn)}</strong> till{" "}
+          <strong>{formatDateSv(checkOut)}</strong>,{" "}
+          {countNights(checkIn, checkOut)} dygn. Att betala:{" "}
           <strong>{calculatePrice(checkIn, checkOut)} kr</strong>.
         </p>
       )}
@@ -270,7 +276,7 @@ export default function BookingForm({ onBookedRangesChange, onDatesChange }: Pro
         disabled={!canSubmit}
         className="bg-gray-900 text-white rounded-md py-3 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 transition-colors"
       >
-        {submitting ? "Skickar…" : "Skicka bokning"}
+        {submitting ? "Skickar bokning…" : "Skicka bokning"}
       </button>
 
       <p className="text-xs text-gray-600 leading-relaxed">
