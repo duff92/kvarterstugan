@@ -18,3 +18,7 @@ export function countNights(checkIn: string, checkOut: string): number {
 export function calculatePrice(checkIn: string, checkOut: string): number {
   return countNights(checkIn, checkOut) * getPricePerDay()
 }
+
+export function paymentReference(house: string): string {
+  return `Hyra kvartersstuga ${house.trim()}`
+}

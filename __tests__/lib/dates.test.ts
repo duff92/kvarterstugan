@@ -6,6 +6,8 @@ import {
   formatMonthYear,
   formatDateSv,
   getFirstDayOfWeek,
+  earliestCheckIn,
+  isValidDateString,
 } from '@/lib/dates'
 
 describe('buildNoonISOString', () => {
@@ -84,5 +86,24 @@ describe('getFirstDayOfWeek', () => {
   it('returns 6 (Sunday) for a month starting on Sunday', () => {
     // 2026-11-01 is a Sunday
     expect(getFirstDayOfWeek(2026, 11)).toBe(6)
+  })
+})
+
+describe('earliestCheckIn', () => {
+  it('is the day after today', () => {
+    expect(earliestCheckIn(new Date('2026-06-01T10:00:00Z'))).toBe('2026-06-02')
+  })
+  it('uses Stockholm time, not UTC, around midnight', () => {
+    // 22:30 UTC on 1 June is 00:30 on 2 June in Stockholm (CEST)
+    expect(earliestCheckIn(new Date('2026-06-01T22:30:00Z'))).toBe('2026-06-03')
+  })
+})
+
+describe('isValidDateString', () => {
+  it('accepts real dates and rejects malformed or impossible ones', () => {
+    expect(isValidDateString('2026-02-28')).toBe(true)
+    expect(isValidDateString('2026-02-30')).toBe(false)
+    expect(isValidDateString('2026-6-1')).toBe(false)
+    expect(isValidDateString(undefined)).toBe(false)
   })
 })

@@ -42,3 +42,35 @@ export function getFirstDayOfWeek(year: number, month: number): number {
   // JS: 0=Sun,1=Mon…6=Sat → convert to Mon-first
   return (day + 6) % 7
 }
+
+export function isValidDateString(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split('-').map(Number)
+  const date = new Date(y, m - 1, d)
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
+}
+
+export function addDays(dateStr: string, days: number): string {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const date = new Date(y, m - 1, d + days)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+// Today's date (YYYY-MM-DD) in Stockholm, independent of server/browser timezone
+export function todayInStockholm(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Stockholm',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}
+
+// Bookings must be made at least one day in advance
+export function earliestCheckIn(now: Date = new Date()): string {
+  return addDays(todayInStockholm(now), 1)
+}
+
+export function formatDateLongSv(dateStr: string): string {
+  return format(parse(dateStr, 'yyyy-MM-dd', new Date()), 'EEEE d MMMM yyyy', { locale: sv })
+}

@@ -1,21 +1,27 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { POST, rateLimitMap } from '@/app/api/book/route'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/lib/graph', () => ({
-  getBookedRanges: vi.fn(),
-  createBooking:   vi.fn(),
+  getBookedEventsBetween: vi.fn(),
+  createBooking:          vi.fn(),
 }))
 vi.mock('@/lib/email', () => ({
   sendConfirmation: vi.fn(),
 }))
 
-import { getBookedRanges, createBooking } from '@/lib/graph'
+import { getBookedEventsBetween, createBooking } from '@/lib/graph'
 import { sendConfirmation } from '@/lib/email'
 
 beforeEach(() => {
   vi.clearAllMocks()
   rateLimitMap.clear()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-06-01T10:00:00Z'))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 function makeRequest(body: unknown) {
@@ -37,26 +43,42 @@ const validBody = {
 
 describe('POST /api/book', () => {
   it('creates booking and sends email when dates are free', async () => {
-    vi.mocked(getBookedRanges).mockResolvedValue([])
-    vi.mocked(createBooking).mockResolvedValue()
+    vi.mocked(getBookedEventsBetween).mockResolvedValue([])
+    vi.mocked(createBooking).mockResolvedValue({ eventId: 'evt1', token: 'tok123' })
     vi.mocked(sendConfirmation).mockResolvedValue(undefined as never)
 
     const res = await POST(makeRequest(validBody))
     expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true, token: 'tok123' })
     expect(createBooking).toHaveBeenCalledWith(validBody)
     expect(sendConfirmation).toHaveBeenCalledWith({
-      to:       'anna@example.com',
-      name:     'Anna',
-      checkIn:  '2026-06-20',
-      checkOut: '2026-06-24',
-      house:    '7A',
-      notes:    '',
+      to:        'anna@example.com',
+      name:      'Anna',
+      checkIn:   '2026-06-20',
+      checkOut:  '2026-06-24',
+      house:     '7A',
+      notes:     '',
+      manageUrl: 'http://localhost/bokning/tok123',
     })
   })
 
+  it('rejects check-in today — bookings must be made at least one day ahead', async () => {
+    const res = await POST(makeRequest({ ...validBody, checkIn: '2026-06-01', checkOut: '2026-06-03' }))
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toMatch(/dagen före/)
+    expect(createBooking).not.toHaveBeenCalled()
+  })
+
+  it('accepts check-in tomorrow', async () => {
+    vi.mocked(getBookedEventsBetween).mockResolvedValue([])
+    vi.mocked(createBooking).mockResolvedValue({ eventId: 'evt1', token: 'tok123' })
+    const res = await POST(makeRequest({ ...validBody, checkIn: '2026-06-02', checkOut: '2026-06-03' }))
+    expect(res.status).toBe(200)
+  })
+
   it('returns 409 when dates conflict', async () => {
-    vi.mocked(getBookedRanges).mockResolvedValue([
-      { start: '2026-06-18', end: '2026-06-22' },
+    vi.mocked(getBookedEventsBetween).mockResolvedValue([
+      { id: 'other', start: '2026-06-18', end: '2026-06-22' },
     ])
     const res = await POST(makeRequest(validBody))
     expect(res.status).toBe(409)
