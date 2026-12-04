@@ -108,7 +108,7 @@ export default function ManageBooking({ token, isNew, editable, booking }: Props
     )
   }
 
-  const btnPrimary   = 'bg-gray-900 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700'
+  const btnPrimary   = 'bg-gray-900 text-white rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary-hover'
   const btnSecondary = 'border border-gray-500 text-gray-900 rounded-md px-4 py-2 text-sm font-medium hover:bg-gray-50'
 
   return (

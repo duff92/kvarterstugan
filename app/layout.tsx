@@ -10,19 +10,20 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sv">
-      <body className="bg-gray-50 min-h-screen overflow-x-clip">
+      <body className="bg-white min-h-screen overflow-x-clip">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:bg-white focus:text-gray-900 focus:px-4 focus:py-2 focus:rounded-md focus:ring-2 focus:ring-gray-800"
         >
           Hoppa till innehåll
         </a>
-        <header className="bg-gray-900 text-white px-4 sm:px-6 py-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Link href="/" className="flex items-center gap-3 min-w-0">
-            <span className="text-2xl" aria-hidden="true">🏠</span>
-            <span className="font-bold text-lg">Kvartersstugan</span>
-          </Link>
-          <span className="sm:ml-auto text-sm text-gray-300 min-w-0">Bäckvägens samfällighetsförening</span>
+        <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
+          <div className="mx-auto max-w-[1200px] px-[clamp(1rem,5vw,3rem)] min-h-16 flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+            <Link href="/" className="font-bold text-base tracking-tight text-primary no-underline hover:text-primary-hover min-h-11 inline-flex items-center">
+              Bäckvägens samfällighet
+            </Link>
+            <span className="sm:ml-auto text-sm font-semibold text-primary">Kvartersstugan</span>
+          </div>
         </header>
         {children}
       </body>

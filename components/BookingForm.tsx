@@ -155,7 +155,7 @@ export default function BookingForm() {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="bg-gray-900 text-white rounded-md py-3 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-700 transition-colors"
+        className="bg-primary text-white rounded-md py-3 text-sm font-bold tracking-wide disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary-hover transition-colors"
       >
         {submitting ? 'Skickar bokning…' : 'Skicka bokning'}
       </button>
